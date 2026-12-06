@@ -739,6 +739,20 @@ function App() {
             <p className="line-cta-note">友だち追加後、トーク画面で「クイズ」と送ってください！</p>
           </div>
 
+          {/* 国試早押しバトルへの入り口（2026-12-06） */}
+          <a
+            className="hayaoshi-link"
+            href="https://kazunurse.github.io/-/hayaoshi/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="hayaoshi-text">
+              <span className="hayaoshi-title">国試 早押しバトル</span>
+              <span className="hayaoshi-sub">友だちと対戦・ひとり練習もできます</span>
+            </span>
+            <span className="hayaoshi-arrow" aria-hidden="true">›</span>
+          </a>
+
           {/* ダッシュボード */}
           <div className="stats-card">
             <h3><FaChartLine className="section-icon" /> 学習ダッシュボード</h3>
