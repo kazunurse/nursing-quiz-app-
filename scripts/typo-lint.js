@@ -1,6 +1,7 @@
 // 誤字の点検（再発防止 2026-12-06・「睦眠（睡眠）」「夕中（夜中）」が国試早押しバトルの試し遊びで見つかった）
 // 使い方: node scripts/typo-lint.js [questions.json]          … 誤字の疑いがあれば止まる（npm run check に含む）
 //         node scripts/typo-lint.js --rare                    … 全体で1〜2問にしか出ない漢字を一覧（目で見る用・止まらない）
+//         node scripts/typo-lint.js <json> --hold --report r.json … 疑いのある問題をjsonから外して公開に出さない（rate-appの毎晩の自動更新用・止めない）
 // 見ること:
 //   1. よくある変換ミスの辞書（TYPOS に1行ずつ足す）
 //   2. 解説の「1.○○ →」の○○が、選択肢の文と違う（例：選択肢「早朝覚醒」・解説「早期覚醒」）
@@ -15,7 +16,10 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const rare = args.includes('--rare');
-const qPath = args.find(a => !a.startsWith('--')) || path.join(__dirname, '..', 'src', 'data', 'questions.json');
+const hold = args.includes('--hold');
+const rIdx = args.indexOf('--report');
+const reportPath = rIdx >= 0 ? args[rIdx + 1] : null;
+const qPath = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--report') || path.join(__dirname, '..', 'src', 'data', 'questions.json');
 const kPath = path.join(__dirname, 'consistency-known.json');
 const data = JSON.parse(fs.readFileSync(qPath, 'utf-8'));
 const known = fs.existsSync(kPath) ? JSON.parse(fs.readFileSync(kPath, 'utf-8')) : {};
@@ -77,6 +81,14 @@ if (rare) {
 }
 
 const fresh = hits.filter(h => !known[h.q.id]);
+if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(fresh.map(h => ({ id: h.q.id, msg: h.msg, q: h.q.question.slice(0, 40) })), null, 2));
+if (hold && fresh.length) {
+  const bad = new Set(fresh.map(h => h.q.id));
+  data.questions = data.questions.filter(q => !bad.has(q.id));
+  for (const k of ["totalQuestions", "totalCount"]) if (data[k] != null) data[k] = data.questions.length;
+  if (Array.isArray(data.rates)) for (const r of data.rates) r.count = data.questions.filter(q => q.rate === r.rate).length;
+  fs.writeFileSync(qPath, JSON.stringify(data, null, 2), 'utf-8');
+}
 console.log(`\n🔎 誤字の点検: 辞書${TYPOS.length}語＋解説と選択肢の照合 × ${data.questions.length}問`);
 if (fresh.length === 0) { console.log('  ✅ 誤字の疑いは見つかりませんでした\n'); process.exit(0); }
 console.log(`\n  ⚠️ 誤字の疑い: ${fresh.length}件`);
@@ -86,4 +98,5 @@ for (const h of fresh) {
   console.log(`      ${h.msg}`);
 }
 console.log('\n  → Notionの「問題文」「解説」を直してから、もう一度取り込んでください。\n');
+if (hold) { console.log(`  （${new Set(fresh.map(h => h.q.id)).size}問を公開から外しました。Notionで直すと次の取り込みで戻ります）\n`); process.exit(0); }
 process.exit(1);
