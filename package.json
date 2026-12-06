@@ -12,7 +12,7 @@
     "fetch-notion-rate": "node scripts/fetch-notion-rate.js",
     "update": "npm run fetch-notion && npm run check && npm run build",
     "update-rate": "npm run fetch-notion-rate && npm run build",
-    "check": "node scripts/check-consistency.js && node scripts/fact-lint.js",
+    "check": "node scripts/check-consistency.js && node scripts/fact-lint.js && node scripts/typo-lint.js",
     "fetch-notion:yes": "node scripts/fetch-notion.js --yes",
     "update:yes": "npm run fetch-notion:yes && npm run check && npm run build"
   },
