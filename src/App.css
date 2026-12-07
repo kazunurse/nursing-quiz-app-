@@ -23,6 +23,8 @@
 }
 
 .hero-image {
+  /* width属性(1200)のまま高さだけ200pxに縮むと横に伸びるため、幅は自動（縦横比を保つ） */
+  width: auto;
   max-width: 100%;
   height: auto;
   max-height: 200px;
